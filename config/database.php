@@ -20,3 +20,10 @@ try {
 } catch (PDOException $e) {
     die("Connection failed: " . $e->getMessage());
 }
+
+
+function db(): PDO
+{
+    global $pdo;
+    return $pdo;
+}

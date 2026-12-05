@@ -21,9 +21,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION["usr_email"] = $user["usr_email"];
         $_SESSION["usr_role"] = $user["usr_role"];
 
-        // Simple JS alert confirmation for testing proof
-        $alert_msg = "Login Berhasil!\\nEmail: " . $user["usr_email"] . "\\nRole: " . $user["usr_role"] . "\\nID: " . $user["usr_id"];
-        echo "<script>alert('" . $alert_msg . "'); window.location.href='../index.html';</script>";
+        // Redirect berdasarkan role: siswa ke dashboard, admin ke halaman index
+        if ($user["usr_role"] === 'siswa') {
+            header('Location: ../siswa/dashboard.php');
+        } else {
+            // Admin: arahkan ke halaman index (dashboard admin belum dibuat)
+            header('Location: ../index.html');
+        }
         exit;
       } else {
         $error = "Email atau password salah.";

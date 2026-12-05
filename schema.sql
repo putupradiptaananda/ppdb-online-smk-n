@@ -73,6 +73,13 @@ CREATE TABLE riwayat_status (
     FOREIGN KEY (admin_id) REFERENCES users(usr_id) ON DELETE CASCADE ON UPDATE CASCADE
 );
 
+-- jurusan
+INSERT INTO jurusan (jrs_kode, jrs_nama, jrs_kuota, jrs_deskripsi, jrs_status) VALUES
+('TKJ', 'Teknik Komputer dan Jaringan', 36, 'Mempelajari jaringan komputer, perakitan, administrasi server, dan troubleshooting.', 1),
+('TKR', 'Teknik Kendaraan Ringan', 36, 'Mempelajari perawatan, perbaikan, dan sistem kendaraan ringan/otomotif.', 1),
+('AKT', 'Akuntansi', 36, 'Mempelajari pencatatan keuangan, akuntansi dasar, dan administrasi transaksi.', 1),
+('MMD', 'Multimedia', 36, 'Mempelajari desain grafis, multimedia, produksi konten digital, dan media kreatif.', 1);
+
 -- admin
 INSERT INTO users (usr_nama, usr_email, usr_pass, usr_role)
 VALUE ('admin', 'admin@gmail.com' ,'$2y$10$L67MkKvGPWfCMA.B2tu0Der6msj1i8qRBwNwB.dnw00GO1RsuFnlG', 'admin');	
