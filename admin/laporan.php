@@ -53,10 +53,15 @@ $byJurusan = $pdo->query("SELECT j.jrs_kode, j.jrs_nama, j.jrs_kuota, j.jrs_stat
   </nav>
 
   <main><div class="container">
-      <header class="page-header">
-        <span class="eyebrow">Admin Panel</span>
-        <h1 class="page-title">Laporan PPDB</h1>
-        <p class="page-sub">Ringkasan pendaftaran per status dan per jurusan (tahun ajaran 2026/2027).</p>
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="eyebrow">Admin Panel</span>
+          <h1 class="page-title mb-0">Laporan PPDB</h1>
+          <p class="page-sub">Ringkasan pendaftaran per status dan per jurusan (tahun ajaran 2026/2027).</p>
+        </div>
+        <div>
+          <a class="btn-solid-app" href="cetak_daftar_pendaftar.php?print=1" target="_blank" rel="noopener">Cetak Daftar Pendaftar (PDF)</a>
+        </div>
       </header>
 
       <div class="row g-3 mb-4">
@@ -91,7 +96,10 @@ $byJurusan = $pdo->query("SELECT j.jrs_kode, j.jrs_nama, j.jrs_kuota, j.jrs_stat
         <?php if (empty($byJurusan)): ?><div class="empty-state mt-3">Belum ada data jurusan.</div><?php endif; ?>
       </section>
 
-      <div class="flash-app info">Ekspor PDF/Excel belum diimplementasikan (direncanakan di tahap lanjutan). Gunakan fitur cetak browser bila diperlukan.</div>
+      <div class="flash-app info mb-0">
+        <p class="mb-1">Daftar pendaftar (NISN, Nama, Jurusan, No HP) tersedia di halaman cetak khusus. Di dialog cetak, pilih <strong>Save as PDF</strong> untuk menyimpan sebagai PDF.</p>
+        <a class="btn-sm-app" href="cetak_daftar_pendaftar.php?print=1" target="_blank" rel="noopener">Buka &amp; Cetak Daftar Pendaftar</a>
+      </div>
   </div></main>
   <footer class="app-footer">&copy; 2026 SMK Nusantara &mdash; Sistem PPDB Online</footer>
 </body>
