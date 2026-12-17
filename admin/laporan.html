@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Laporan — PPDB SMK Nusantara</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="../assets/css/siswa.css" rel="stylesheet" />
+  <link href="../assets/css/admin.css" rel="stylesheet" />
+</head>
+<body>
+
+  <nav class="app-nav">
+    <div class="container">
+      <a class="brand" href="dashboard.html">SMK <span>Nusantara</span></a>
+      <ul class="app-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="pengguna.html">Pengguna</a></li>
+        <li><a href="verifikasi.html">Verifikasi</a></li>
+        <li><a href="jurusan.html">Jurusan</a></li>
+        <li><a class="active" href="laporan.html">Laporan</a></li>
+      </ul>
+      <div class="user-box">
+        <span>Admin</span>
+        <a class="btn-logout" href="../auth/logout.php">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+
+      <header class="page-header">
+        <span class="eyebrow">Admin Panel</span>
+        <h1 class="page-title">Laporan</h1>
+        <p class="page-sub">Rekap dan ekspor data PPDB tahun ajaran 2026/2027.</p>
+      </header>
+
+      <section class="panel">
+        <div class="empty-state" style="border: 0; padding: 3rem 1rem;">
+          <p class="mb-2" style="font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); font-size: 1.25rem;">Laporan akan tersedia pada tahap berikutnya</p>
+          <p class="mb-4">Rekap pendaftaran dan ekspor PDF/Excel akan ditambahkan nanti.</p>
+          <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <button type="button" class="btn-outline-app" disabled>Rekap Pendaftaran</button>
+            <button type="button" class="btn-outline-app" disabled>Ekspor PDF</button>
+            <button type="button" class="btn-outline-app" disabled>Ekspor Excel</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 SMK Nusantara &mdash; Sistem PPDB Online
+  </footer>
+
+</body>
+</html>

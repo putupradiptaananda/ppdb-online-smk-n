@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Detail Verifikasi — PPDB SMK Nusantara</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="../assets/css/siswa.css" rel="stylesheet" />
+  <link href="../assets/css/admin.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- BACKEND: all values come from pendaftaran (by ?id=pdt_id), siswa, users, jurusan, berkas and riwayat_status.
+       Lihat links: admin/lihat_berkas.html?id=<brk_id> (never a raw storage path).
+       Form posts to the verification handler with a CSRF token and pdt_id.
+       LOCKED CONTRACT ("Minta perbaikan" mapping; current schema has no perbaikan enum):
+       - "Ditolak / Minta Perbaikan" => store status='ditolak' (valid enum) + REQUIRED catatan explaining reason/fix requested.
+       - Backend: UPDATE pendaftaran.pdt_status='ditolak'; INSERT riwayat_status(rs_status_sblm=<current>, rs_status_baru='ditolak', rs_catatan=<catatan>, rs_diubah_oleh=<admin usr_id>, rs_tgl_ubah=NOW()).
+       - Do NOT use 'menunggu' for this action and do NOT add a new enum without schema/PRD update.
+       - Distinction "final ditolak" vs "minta perbaikan" is carried by catatan (not by status) until schema supports a separate status.
+       - Disable submit / make form read-only when record is in a final/locked state per business rule.
+       If the id is not found, show #state-notfound and hide #detail. -->
+
+  <nav class="app-nav">
+    <div class="container">
+      <a class="brand" href="dashboard.html">SMK <span>Nusantara</span></a>
+      <ul class="app-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="pengguna.html">Pengguna</a></li>
+        <li><a class="active" href="verifikasi.html">Verifikasi</a></li>
+        <li><a href="jurusan.html">Jurusan</a></li>
+        <li><a href="laporan.html">Laporan</a></li>
+      </ul>
+      <div class="user-box">
+        <span>Admin</span>
+        <a class="btn-logout" href="../auth/logout.php">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+
+      <!-- Flash -->
+      <div class="flash-app ok d-none" role="status">Verifikasi berhasil disimpan.</div>
+
+      <header class="page-header">
+        <a class="back-link" href="verifikasi.html">&larr; Kembali ke daftar verifikasi</a>
+        <span class="eyebrow">Detail Verifikasi</span>
+        <h1 class="page-title">Andi Pratama</h1>
+        <p class="page-sub">Tinjau biodata, jurusan, dan berkas sebelum menentukan status.</p>
+      </header>
+
+      <div id="state-notfound" class="empty-state d-none mb-4">Pendaftaran tidak ditemukan.</div>
+
+      <div id="detail">
+        <div class="row g-4 mb-4">
+
+          <!-- Registration summary -->
+          <div class="col-lg-4">
+            <section class="panel">
+              <div class="panel-head"><h2>Ringkasan</h2></div>
+              <dl class="dl-grid">
+                <dt>No. Pendaftaran</dt><dd>PPDB-2026-000347</dd>
+                <dt>Tahun Ajaran</dt><dd>2026/2027</dd>
+                <dt>Tanggal Daftar</dt><dd>14-12-2026 09:12</dd>
+                <dt>Status</dt><dd><span class="badge-status st-menunggu">Menunggu</span></dd>
+              </dl>
+            </section>
+          </div>
+
+          <!-- Selected major -->
+          <div class="col-lg-4">
+            <section class="panel">
+              <div class="panel-head"><h2>Jurusan Pilihan</h2></div>
+              <dl class="dl-grid">
+                <dt>Kode</dt><dd>TKJ</dd>
+                <dt>Nama</dt><dd>Teknik Komputer</dd>
+                <dt>Kuota</dt><dd>36 siswa</dd>
+                <dt>Deskripsi</dt><dd class="muted">Jurusan berfokus pada jaringan, perakitan, dan pemrograman dasar.</dd>
+              </dl>
+            </section>
+          </div>
+
+          <!-- Biodata (read-only) -->
+          <div class="col-lg-4">
+            <section class="panel">
+              <div class="panel-head"><h2>Biodata Siswa</h2></div>
+              <dl class="dl-grid">
+                <dt>Nama</dt><dd>Andi Pratama</dd>
+                <dt>NISN</dt><dd>0056729812</dd>
+                <dt>Jenis Kelamin</dt><dd>Laki-laki</dd>
+                <dt>TTL</dt><dd>Surabaya, 12-03-2010</dd>
+                <dt>No HP</dt><dd>081234567890</dd>
+                <dt>Email</dt><dd>andi@mail.com</dd>
+                <dt>Alamat</dt><dd>Jl. Mawar No. 10, Surabaya</dd>
+                <dt>Asal Sekolah</dt><dd>SMP Negeri 1 Surabaya</dd>
+              </dl>
+            </section>
+          </div>
+        </div>
+
+        <!-- Documents -->
+        <section class="panel mb-4">
+          <div class="panel-head">
+            <h2>Berkas Terunggah</h2>
+            <p>3 dari 4 berkas wajib sudah diunggah. Berkas yang belum ada ditandai merah.</p>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th scope="col">Jenis Berkas</th>
+                  <th scope="col">Nama File</th>
+                  <th scope="col">Ukuran</th>
+                  <th scope="col">Tanggal Upload</th>
+                  <th scope="col">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Pas Foto</td>
+                  <td>pas_foto.jpg</td>
+                  <td class="muted">1,1 MB</td>
+                  <td class="muted">14-12-2026 09:05</td>
+                  <td class="action-group">
+                    <a class="btn-sm-app red" href="lihat_berkas.html?id=101">Lihat</a>
+                    <a class="btn-sm-app" href="lihat_berkas.html?id=101&amp;unduh=1">Unduh</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Kartu Keluarga</td>
+                  <td>kartu_keluarga.pdf</td>
+                  <td class="muted">1,2 MB</td>
+                  <td class="muted">14-12-2026 09:07</td>
+                  <td class="action-group">
+                    <a class="btn-sm-app red" href="lihat_berkas.html?id=102">Lihat</a>
+                    <a class="btn-sm-app" href="lihat_berkas.html?id=102&amp;unduh=1">Unduh</a>
+                  </td>
+                </tr>
+                <tr class="doc-missing">
+                  <td>Akta Kelahiran</td>
+                  <td class="missing">Belum diunggah</td>
+                  <td class="muted">–</td>
+                  <td class="muted">–</td>
+                  <td><span class="missing">Tidak tersedia</span></td>
+                </tr>
+                <tr>
+                  <td>Rapor</td>
+                  <td>rapor_smt5.pdf</td>
+                  <td class="muted">2,4 MB</td>
+                  <td class="muted">14-12-2026 09:10</td>
+                  <td class="action-group">
+                    <a class="btn-sm-app red" href="lihat_berkas.html?id=104">Lihat</a>
+                    <a class="btn-sm-app" href="lihat_berkas.html?id=104&amp;unduh=1">Unduh</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="row g-4 mb-4">
+
+          <!-- Verification form -->
+          <div class="col-lg-7">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Keputusan Verifikasi</h2>
+                <p>Pilih status baru dan tambahkan catatan jika diperlukan.</p>
+              </div>
+
+              <form method="post" action="#" novalidate>
+                <!-- BACKEND: CSRF token. Also expect hidden pdt_id. -->
+                <input type="hidden" name="csrf_token" value="" />
+                <input type="hidden" name="pdt_id" value="" />
+
+                <fieldset class="mb-4">
+                  <legend class="form-label mb-2">Status Baru <span class="req">*</span></legend>
+                  <!-- BACKEND: preselect current pdt_status (add checked to matching radio). If status is already final/locked per business rule,
+                       render as read-only/disabled and disable submit. -->
+                  <div class="option-list">
+                    <div class="radio-card">
+                      <input type="radio" name="status" id="st_diverifikasi" value="diverifikasi" />
+                      <label for="st_diverifikasi">
+                        <span class="rc-title">Diverifikasi</span>
+                        <div class="rc-meta">Berkas sudah diperiksa, menunggu keputusan akhir.</div>
+                      </label>
+                    </div>
+                    <div class="radio-card">
+                      <input type="radio" name="status" id="st_diterima" value="diterima" />
+                      <label for="st_diterima">
+                        <span class="rc-title">Diterima</span>
+                        <div class="rc-meta">Siswa dinyatakan diterima di jurusan pilihan.</div>
+                      </label>
+                    </div>
+                    <div class="radio-card">
+                      <input type="radio" name="status" id="st_ditolak" value="ditolak" />
+                      <label for="st_ditolak">
+                        <span class="rc-title">Ditolak / Minta Perbaikan</span>
+                        <div class="rc-meta">Pendaftaran tidak memenuhi syarat atau perlu perbaikan. Isi catatan wajib (jelaskan alasan/perbaikan yang diminta).</div>
+                      </label>
+                    </div>
+                  </div>
+                  <!-- LOCKED CONTRACT: "Minta perbaikan" = status 'ditolak' + REQUIRED corrective catatan.
+                       Do NOT use 'menunggu' for this action; do NOT add a new status enum without schema/PRD update. -->
+                </fieldset>
+
+                <div class="mb-4">
+                  <label for="catatan" class="form-label">Catatan Admin <span class="req">*</span> <span class="muted" style="font-weight:400;text-transform:none;letter-spacing:0">(wajib jika Ditolak / Minta Perbaikan)</span></label>
+                  <textarea class="form-control" id="catatan" name="catatan" rows="3" placeholder="Contoh: Pas foto tidak sesuai ketentuan. Mohon unggah ulang pas foto berlatar merah."></textarea>
+                  <p class="form-text-app">Catatan disimpan ke riwayat_status.rs_catatan dan ditampilkan ke siswa pada halaman status/bukti (sesuai implementasi student flow).</p>
+                </div>
+
+                <!-- BACKEND/UI CONTRACT: when current status is final/locked per business rule, disable this button and the status radios/fieldset. -->
+                <button type="submit" class="btn-submit w-auto px-5">Simpan Verifikasi</button>
+              </form>
+            </section>
+          </div>
+
+          <!-- Status history -->
+          <div class="col-lg-5">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Riwayat Status</h2>
+                <p>Perubahan status dari riwayat_status.</p>
+              </div>
+
+              <div class="act-item">
+                <div class="act-time">14-12-2026 09:12</div>
+                <div>
+                  <div class="act-main"><span class="badge-status st-menunggu">Menunggu</span></div>
+                  <div class="act-note">Pendaftaran dibuat / dikirim oleh siswa (catatan: "Dikirim oleh siswa")</div>
+                </div>
+              </div>
+              <div class="act-item">
+                <div class="act-time">13-12-2026 15:30</div>
+                <div>
+                  <div class="act-main">Menunggu &rarr; <span class="badge-status st-diverifikasi">Diverifikasi</span></div>
+                  <div class="act-note">Berkas lengkap · oleh Admin</div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 SMK Nusantara &mdash; Sistem PPDB Online
+  </footer>
+
+</body>
+</html>

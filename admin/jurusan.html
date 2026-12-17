@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Manajemen Jurusan — PPDB SMK Nusantara</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="../assets/css/siswa.css" rel="stylesheet" />
+  <link href="../assets/css/admin.css" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- BACKEND: rows come from jurusan (jrs_kode, jrs_nama, jrs_kuota, jrs_deskripsi, jrs_status).
+       Kode must be unique (show #modalError-kode on duplicate).
+       Toggle active/inactive via the Aktif/Nonaktif button. Hard delete is not offered:
+       if a jurusan has registrations, the warning above the table applies. -->
+
+  <nav class="app-nav">
+    <div class="container">
+      <a class="brand" href="dashboard.html">SMK <span>Nusantara</span></a>
+      <ul class="app-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="pengguna.html">Pengguna</a></li>
+        <li><a href="verifikasi.html">Verifikasi</a></li>
+        <li><a class="active" href="jurusan.html">Jurusan</a></li>
+        <li><a href="laporan.html">Laporan</a></li>
+      </ul>
+      <div class="user-box">
+        <span>Admin</span>
+        <a class="btn-logout" href="../auth/logout.php">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+
+      <!-- Flash -->
+      <div class="flash-app ok d-none" role="status">Jurusan berhasil disimpan.</div>
+
+      <header class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+          <span class="eyebrow">Admin Panel</span>
+          <h1 class="page-title mb-0">Manajemen Jurusan</h1>
+          <p class="page-sub">Jurusan yang aktif akan tampil pada pilihan pendaftaran siswa.</p>
+        </div>
+        <button type="button" class="btn-solid-app" id="btnTambahJurusan" data-bs-toggle="modal" data-bs-target="#modalJurusan">Tambah Jurusan</button>
+      </header>
+
+      <div class="flash-app info">
+        Jurusan yang sudah dipakai pada pendaftaran tidak dapat dihapus. Nonaktifkan jurusan agar tidak lagi menerima pendaftaran baru.
+      </div>
+
+      <section class="panel mb-4">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Kode</th>
+                <th scope="col">Nama Jurusan</th>
+                <th scope="col">Kuota</th>
+                <th scope="col">Status</th>
+                <th scope="col">Deskripsi</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>TKJ</td>
+                <td>Teknik Komputer</td>
+                <td class="muted">36</td>
+                <td><span class="badge-status st-diterima">Aktif</span></td>
+                <td class="muted">Jaringan, perakitan, dan pemrograman dasar.</td>
+                <td class="action-group">
+                  <button type="button" class="btn-sm-app" data-bs-toggle="modal" data-bs-target="#modalJurusan" data-mode="edit" data-id="1" data-kode="TKJ" data-nama="Teknik Komputer" data-kuota="36" data-status="1" data-deskripsi="Jaringan, perakitan, dan pemrograman dasar.">Edit</button>
+                  <form method="post" action="#" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="" />
+                    <input type="hidden" name="jrs_id" value="1" />
+                    <input type="hidden" name="jrs_toggle" value="nonaktifkan" />
+                    <button type="submit" class="btn-sm-app">Nonaktifkan</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>TKR</td>
+                <td>Teknik Kendaraan Ringan</td>
+                <td class="muted">36</td>
+                <td><span class="badge-status st-diterima">Aktif</span></td>
+                <td class="muted">Perawatan dan perbaikan kendaraan ringan.</td>
+                <td class="action-group">
+                  <button type="button" class="btn-sm-app" data-bs-toggle="modal" data-bs-target="#modalJurusan" data-mode="edit" data-id="2" data-kode="TKR" data-nama="Teknik Kendaraan Ringan" data-kuota="36" data-status="1" data-deskripsi="Perawatan dan perbaikan kendaraan ringan.">Edit</button>
+                  <form method="post" action="#" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="" />
+                    <input type="hidden" name="jrs_id" value="2" />
+                    <input type="hidden" name="jrs_toggle" value="nonaktifkan" />
+                    <button type="submit" class="btn-sm-app">Nonaktifkan</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>AKT</td>
+                <td>Akuntansi</td>
+                <td class="muted">36</td>
+                <td><span class="badge-status st-diterima">Aktif</span></td>
+                <td class="muted">Pembukuan, laporan keuangan, dan perpajakan dasar.</td>
+                <td class="action-group">
+                  <button type="button" class="btn-sm-app" data-bs-toggle="modal" data-bs-target="#modalJurusan" data-mode="edit" data-id="3" data-kode="AKT" data-nama="Akuntansi" data-kuota="36" data-status="1" data-deskripsi="Pembukuan, laporan keuangan, dan perpajakan dasar.">Edit</button>
+                  <form method="post" action="#" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="" />
+                    <input type="hidden" name="jrs_id" value="3" />
+                    <input type="hidden" name="jrs_toggle" value="nonaktifkan" />
+                    <button type="submit" class="btn-sm-app">Nonaktifkan</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>MMD</td>
+                <td>Multimedia</td>
+                <td class="muted">36</td>
+                <td><span class="badge-status st-diterima">Aktif</span></td>
+                <td class="muted">Desain grafis, animasi, dan produksi video.</td>
+                <td class="action-group">
+                  <button type="button" class="btn-sm-app" data-bs-toggle="modal" data-bs-target="#modalJurusan" data-mode="edit" data-id="4" data-kode="MMD" data-nama="Multimedia" data-kuota="36" data-status="1" data-deskripsi="Desain grafis, animasi, dan produksi video.">Edit</button>
+                  <form method="post" action="#" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="" />
+                    <input type="hidden" name="jrs_id" value="4" />
+                    <input type="hidden" name="jrs_toggle" value="nonaktifkan" />
+                    <button type="submit" class="btn-sm-app">Nonaktifkan</button>
+                  </form>
+                </td>
+              </tr>
+              <tr>
+                <td>TBS</td>
+                <td>Tata Boga</td>
+                <td class="muted">30</td>
+                <td><span class="badge-status st-nonaktif">Nonaktif</span></td>
+                <td class="muted">Jurusan tidak membuka pendaftaran tahun ini.</td>
+                <td class="action-group">
+                  <button type="button" class="btn-sm-app" data-bs-toggle="modal" data-bs-target="#modalJurusan" data-mode="edit" data-id="5" data-kode="TBS" data-nama="Tata Boga" data-kuota="30" data-status="0" data-deskripsi="Jurusan tidak membuka pendaftaran tahun ini.">Edit</button>
+                  <form method="post" action="#" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="" />
+                    <input type="hidden" name="jrs_id" value="5" />
+                    <input type="hidden" name="jrs_toggle" value="aktifkan" />
+                    <button type="submit" class="btn-sm-app red">Aktifkan</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="state-empty" class="empty-state d-none mt-3">Belum ada jurusan. Tambahkan jurusan pertama.</div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Add / Edit jurusan modal -->
+  <div class="modal fade" id="modalJurusan" tabindex="-1" aria-labelledby="modalJurusanTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="#" novalidate>
+          <!-- BACKEND: CSRF token. Edit mode fills the fields from the selected row. -->
+          <input type="hidden" name="csrf_token" value="" />
+          <input type="hidden" name="jrs_id" value="" />
+          <input type="hidden" name="jrs_mode" value="" />
+          <div class="modal-header">
+            <h2 class="modal-title" id="modalJurusanTitle">Tambah Jurusan</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <div class="flash-app error d-none" id="modalError-kode" role="alert">Kode jurusan sudah digunakan.</div>
+
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="j_kode" class="form-label">Kode <span class="req">*</span></label>
+                <input type="text" class="form-control text-uppercase" id="j_kode" name="jrs_kode" maxlength="10" required />
+              </div>
+              <div class="col-md-8">
+                <label for="j_nama" class="form-label">Nama Jurusan <span class="req">*</span></label>
+                <input type="text" class="form-control" id="j_nama" name="jrs_nama" required />
+              </div>
+              <div class="col-md-6">
+                <label for="j_kuota" class="form-label">Kuota <span class="req">*</span></label>
+                <input type="number" class="form-control" id="j_kuota" name="jrs_kuota" min="0" required />
+              </div>
+              <div class="col-md-6">
+                <label for="j_status" class="form-label">Status <span class="req">*</span></label>
+                <select class="form-select" id="j_status" name="jrs_status" required>
+                  <option value="1">Aktif</option>
+                  <option value="0">Nonaktif</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="j_deskripsi" class="form-label">Deskripsi Singkat</label>
+                <textarea class="form-control" id="j_deskripsi" name="jrs_deskripsi" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn-outline-app" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn-solid-app">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    &copy; 2026 SMK Nusantara &mdash; Sistem PPDB Online
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Jurusan modal add/edit wiring
+    var jurusanModal = document.getElementById('modalJurusan');
+    document.getElementById('btnTambahJurusan').addEventListener('click', function () {
+      jurusanModal.querySelector('#modalJurusanTitle').textContent = 'Tambah Jurusan';
+      document.querySelector('#modalJurusan input[name="jrs_mode"]').value = 'tambah';
+      document.querySelector('#modalJurusan input[name="jrs_id"]').value = '';
+      document.getElementById('j_kode').value = '';
+      document.getElementById('j_nama').value = '';
+      document.getElementById('j_kuota').value = '';
+      document.getElementById('j_status').value = '1';
+      document.getElementById('j_deskripsi').value = '';
+    });
+
+    jurusanModal.addEventListener('show.bs.modal', function (event) {
+      var btn = event.relatedTarget;
+      if (!btn) return;
+      var mode = btn.getAttribute('data-mode');
+      if (mode !== 'edit') return;
+      jurusanModal.querySelector('#modalJurusanTitle').textContent = 'Edit Jurusan';
+      document.querySelector('#modalJurusan input[name="jrs_mode"]').value = 'edit';
+      document.querySelector('#modalJurusan input[name="jrs_id"]').value = btn.getAttribute('data-id') || '';
+      document.getElementById('j_kode').value = btn.getAttribute('data-kode') || '';
+      document.getElementById('j_nama').value = btn.getAttribute('data-nama') || '';
+      document.getElementById('j_kuota').value = btn.getAttribute('data-kuota') || '';
+      document.getElementById('j_status').value = btn.getAttribute('data-status') || '1';
+      document.getElementById('j_deskripsi').value = btn.getAttribute('data-deskripsi') || '';
+    });
+  </script>
+</body>
+</html>

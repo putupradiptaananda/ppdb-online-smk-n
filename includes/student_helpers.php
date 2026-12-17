@@ -52,6 +52,15 @@ function require_student(string $redirect_to = '../auth/login.php'): bool
 }
 
 
+function require_admin(string $redirect_to = '../auth/login.php'): void
+{
+    if (!isset($_SESSION['usr_role']) || $_SESSION['usr_role'] !== 'admin') {
+        $_SESSION['flash_error'] = 'Akses ditolak. Silakan login sebagai admin.';
+        redirect($redirect_to);
+    }
+}
+
+
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {

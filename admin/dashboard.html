@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Admin — PPDB SMK Nusantara</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="../assets/css/siswa.css" rel="stylesheet" />
+  <link href="../assets/css/admin.css" rel="stylesheet" />
+  <style>
+    /* Admin-only additions. Tokens come from siswa.css and admin.css. */
+
+    /* Stat cards */
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card-light);
+      border-radius: 2px;
+      padding: 1.5rem;
+      height: 100%;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+    .stat-card.accent::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent-red);
+    }
+    .stat-card .label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted-light);
+    }
+    .stat-card .value {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--text-light);
+      margin: 0.35rem 0;
+    }
+    .stat-card .value.red { color: var(--accent-red); }
+    .stat-card .help { font-size: 0.875rem; color: var(--text-muted-light); }
+    .stat-card.small .value { font-size: 1.75rem; }
+
+    /* Section panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card-light);
+      border-radius: 2px;
+      box-shadow: var(--shadow-card-dark);
+      padding: 1.75rem;
+      height: 100%;
+    }
+    .panel-head { margin-bottom: 1.25rem; }
+    .panel-head h2 {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--accent-red);
+      margin: 0 0 0.25rem;
+    }
+    .panel-head p { font-size: 0.9rem; color: var(--text-muted-light); margin: 0; }
+
+    /* Status distribution bars */
+    .dist-row { margin-bottom: 1.1rem; }
+    .dist-row:last-child { margin-bottom: 0; }
+    .dist-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+      font-size: 0.95rem;
+    }
+    .dist-count {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      color: var(--text-light);
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-card-light);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 2px; }
+    .bar-menunggu { background: #e0b44c; }
+    .bar-diverifikasi { background: #8fb3d9; }
+    .bar-diterima { background: #8bf4a9; }
+    .bar-ditolak { background: #ff8b94; }
+
+    /* Tables */
+    .tbl-wrap {
+      border: 1px solid var(--border-card-light);
+      border-radius: 2px;
+      overflow-x: auto;
+      background: var(--bg-card);
+    }
+    .tbl { width: 100%; min-width: 720px; border-collapse: collapse; margin: 0; }
+    .tbl th {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.8rem;
+      color: var(--text-muted-light);
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-card-light);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .tbl td {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid rgba(83, 96, 124, 0.4);
+      vertical-align: middle;
+    }
+    .tbl tbody tr:last-child td { border-bottom: 0; }
+    .tbl tbody tr:hover { background: #242a34; }
+    .tbl .muted { color: var(--text-muted-light); font-size: 0.85rem; }
+
+    /* .btn-sm-app comes from admin.css; dashboard uses the shared admin action style. */
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-muted-light);
+      font-size: 0.95rem;
+      border: 1px dashed var(--border-card-light);
+      border-radius: 2px;
+    }
+
+    /* Activity list */
+    .act-item {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: 0.25rem 1rem;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid rgba(83, 96, 124, 0.4);
+    }
+    .act-item:last-child { border-bottom: 0; }
+    .act-time { font-size: 0.8rem; color: var(--text-muted-light); }
+    .act-main { font-size: 0.95rem; }
+    .act-main strong { font-weight: 500; color: var(--text-light); }
+    .act-note { font-size: 0.85rem; color: var(--text-muted-light); margin-top: 0.2rem; }
+
+    /* Quick actions */
+    .qa-link {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card-light);
+      border-radius: 2px;
+      padding: 1.1rem 1.25rem;
+      color: var(--text-light);
+      height: 100%;
+      transition: all 0.3s ease;
+    }
+    .qa-link:hover { color: var(--accent-red); border-color: var(--accent-red); transform: translateY(-2px); }
+    .qa-link strong {
+      display: block;
+      font-family: var(--font-heading);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 1.05rem;
+    }
+    .qa-link span { font-size: 0.85rem; color: var(--text-muted-light); }
+
+    @media (max-width: 767.98px) {
+      .act-item { grid-template-columns: 1fr; }
+      .stat-card .value { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BACKEND: replace the static values below with data from the database.
+       Stats: $stats in the PHP spec (total_pendaftar, menunggu, diverifikasi, diterima, ditolak, total_siswa).
+       Rows: recentRegistrations (pdt_id, pdt_no, swa_nama_lengkap, swa_nisn, jrs_nama, jrs_kode, pdt_tgl_daftar, pdt_status)
+       Activity: recentActivities (rs_tgl_ubah, pdt_no, swa_nama_lengkap, rs_status_sblm, rs_status_baru, rs_catatan, admin_nama)
+       Admin name: $_SESSION['usr_nama'].
+       Empty states: show "Belum ada pendaftaran masuk." / "Belum ada aktivitas." when the lists are empty.
+       Flash messages: use .flash-app (ok/error) near the header, consistent with other admin pages. -->
+
+  <nav class="app-nav">
+    <div class="container">
+      <a class="brand" href="dashboard.html">SMK <span>Nusantara</span></a>
+      <ul class="app-links">
+        <li><a class="active" href="dashboard.html">Dashboard</a></li>
+        <li><a href="pengguna.html">Pengguna</a></li>
+        <li><a href="verifikasi.html">Verifikasi</a></li>
+        <li><a href="jurusan.html">Jurusan</a></li>
+        <li><a href="laporan.html">Laporan</a></li>
+      </ul>
+      <div class="user-box">
+        <span>Admin</span>
+        <a class="btn-logout" href="../auth/logout.php">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container">
+
+      <header class="page-header">
+        <span class="eyebrow">Admin Panel</span>
+        <h1 class="page-title">Dashboard Admin</h1>
+        <p class="page-sub">Ringkasan data PPDB SMK Nusantara tahun ajaran 2026/2027.</p>
+      </header>
+
+      <!-- Flash messages (same pattern as other admin pages) -->
+      <div class="flash-app ok d-none" role="status">Verifikasi berhasil disimpan.</div>
+      <div class="flash-app error d-none" role="alert">Terjadi kesalahan.</div>
+
+      <!-- A. Stat cards: primary row -->
+      <section class="row g-3 mb-3" aria-label="Ringkasan utama">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <span class="label">Total Pendaftar</span>
+            <span class="value">128</span>
+            <span class="help">Tahun ajaran 2026/2027</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card accent">
+            <span class="label">Menunggu Verifikasi</span>
+            <span class="value red">41</span>
+            <span class="help">Perlu ditinjau admin</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <span class="label">Terverifikasi / Diterima</span>
+            <span class="value">67</span>
+            <span class="help">Lolos verifikasi / diterima</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <span class="label">Total Akun Siswa</span>
+            <span class="value">135</span>
+            <span class="help">Akun terdaftar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secondary row -->
+      <section class="row g-3 mb-4" aria-label="Ringkasan tambahan">
+        <div class="col-6 col-lg-4">
+          <div class="stat-card small">
+            <span class="label">Ditolak</span>
+            <span class="value">20</span>
+            <span class="help">Pendaftaran tidak lolos</span>
+          </div>
+        </div>
+        <div class="col-6 col-lg-4">
+          <div class="stat-card small">
+            <span class="label">Jurusan Aktif</span>
+            <span class="value">4</span>
+            <span class="help">Jurusan yang membuka pendaftaran</span>
+          </div>
+        </div>
+        <div class="col-12 col-lg-4">
+          <div class="stat-card small">
+            <span class="label">Berkas Masuk</span>
+            <span class="value">412</span>
+            <span class="help">Total dokumen yang diunggah siswa</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="row g-4 mb-4">
+
+        <!-- B. Status breakdown -->
+        <div class="col-lg-4">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Status Pendaftaran</h2>
+              <p>Distribusi status tahun ajaran 2026/2027.</p>
+            </div>
+
+            <div class="dist-row">
+              <div class="dist-top"><span>Menunggu</span><span class="dist-count">41</span></div>
+              <div class="bar-track" role="img" aria-label="Menunggu: 41"><div class="bar-fill bar-menunggu" style="width: 32%;"></div></div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-top"><span>Diverifikasi</span><span class="dist-count">37</span></div>
+              <div class="bar-track" role="img" aria-label="Diverifikasi: 37"><div class="bar-fill bar-diverifikasi" style="width: 29%;"></div></div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-top"><span>Diterima</span><span class="dist-count">30</span></div>
+              <div class="bar-track" role="img" aria-label="Diterima: 30"><div class="bar-fill bar-diterima" style="width: 23%;"></div></div>
+            </div>
+            <div class="dist-row">
+              <div class="dist-top"><span>Ditolak</span><span class="dist-count">20</span></div>
+              <div class="bar-track" role="img" aria-label="Ditolak: 20"><div class="bar-fill bar-ditolak" style="width: 16%;"></div></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- C. Pending verification table -->
+        <div class="col-lg-8">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Pendaftaran Terbaru / Perlu Verifikasi</h2>
+              <p>Daftar pendaftaran terbaru yang menunggu tindakan admin.</p>
+            </div>
+
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">No. Pendaftaran</th>
+                    <th scope="col">Nama Siswa</th>
+                    <th scope="col">NISN</th>
+                    <th scope="col">Jurusan</th>
+                    <th scope="col">Tanggal Daftar</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>PPDB-2026-000347</td>
+                    <td>Andi Pratama</td>
+                    <td class="muted">0056729812</td>
+                    <td>TKJ <span class="muted">· Teknik Komputer</span></td>
+                    <td class="muted">14-12-2026 09:12</td>
+                    <td><span class="badge-status st-menunggu">Menunggu</span></td>
+                    <td><a class="btn-sm-app red" href="verifikasi_detail.html?id=1">Tinjau</a></td>
+                  </tr>
+                  <tr>
+                    <td>PPDB-2026-000346</td>
+                    <td>Siti Rahayu</td>
+                    <td class="muted">0056729811</td>
+                    <td>AKT <span class="muted">· Akuntansi</span></td>
+                    <td class="muted">14-12-2026 08:40</td>
+                    <td><span class="badge-status st-menunggu">Menunggu</span></td>
+                    <td><a class="btn-sm-app red" href="verifikasi_detail.html?id=2">Tinjau</a></td>
+                  </tr>
+                  <tr>
+                    <td>PPDB-2026-000345</td>
+                    <td>Budi Santoso</td>
+                    <td class="muted">0056729810</td>
+                    <td>TKR <span class="muted">· Teknik Kendaraan Ringan</span></td>
+                    <td class="muted">13-12-2026 16:05</td>
+                    <td><span class="badge-status st-menunggu">Menunggu</span></td>
+                    <td><a class="btn-sm-app red" href="verifikasi_detail.html?id=3">Tinjau</a></td>
+                  </tr>
+                  <tr>
+                    <td>PPDB-2026-000344</td>
+                    <td>Dewi Lestari</td>
+                    <td class="muted">0056729809</td>
+                    <td>MMD <span class="muted">· Multimedia</span></td>
+                    <td class="muted">13-12-2026 10:22</td>
+                    <td><span class="badge-status st-menunggu">Menunggu</span></td>
+                    <td><a class="btn-sm-app red" href="verifikasi_detail.html?id=4">Tinjau</a></td>
+                  </tr>
+                  <tr>
+                    <td>PPDB-2026-000343</td>
+                    <td>Rizki Ramadhan</td>
+                    <td class="muted">0056729808</td>
+                    <td>TKJ <span class="muted">· Teknik Komputer</span></td>
+                    <td class="muted">12-12-2026 13:48</td>
+                    <td><span class="badge-status st-diverifikasi">Diverifikasi</span></td>
+                    <td><a class="btn-sm-app red" href="verifikasi_detail.html?id=5">Tinjau</a></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <!-- Empty state (show when no registrations exist) -->
+            <div id="state-empty" class="empty-state d-none mt-3">Belum ada pendaftaran masuk.</div>
+          </section>
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+
+        <!-- D. Recent activity -->
+        <div class="col-lg-8">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Aktivitas Terbaru</h2>
+              <p>Riwayat perubahan status pendaftaran.</p>
+            </div>
+
+            <div class="act-item">
+              <div class="act-time">14-12-2026 09:12</div>
+              <div>
+                <div class="act-main"><strong>PPDB-2026-000347</strong> · Andi Pratama</div>
+                <div class="act-main">Status awal: <span class="badge-status st-menunggu">Menunggu</span></div>
+                <div class="act-note">Dikirim oleh siswa (pencatatan pengiriman di riwayat_status)</div>
+              </div>
+            </div>
+            <div class="act-item">
+              <div class="act-time">13-12-2026 15:30</div>
+              <div>
+                <div class="act-main"><strong>PPDB-2026-000343</strong> · Rizki Ramadhan</div>
+                <div class="act-main"><span class="badge-status st-menunggu">Menunggu</span> &rarr; <span class="badge-status st-diverifikasi">Diverifikasi</span></div>
+                <div class="act-note">Berkas lengkap · oleh Admin</div>
+              </div>
+            </div>
+            <div class="act-item">
+              <div class="act-time">12-12-2026 11:04</div>
+              <div>
+                <div class="act-main"><strong>PPDB-2026-000340</strong> · Nadia Putri</div>
+                <div class="act-main"><span class="badge-status st-diverifikasi">Diverifikasi</span> &rarr; <span class="badge-status st-ditolak">Ditolak</span></div>
+                <div class="act-note">Pas foto tidak sesuai · oleh Admin</div>
+              </div>
+            </div>
+            <!-- Empty state (show when no activity exists) -->
+            <div id="state-empty-activity" class="empty-state d-none mt-3">Belum ada aktivitas.</div>
+          </section>
+        </div>
+
+        <!-- E. Quick actions -->
+        <div class="col-lg-4">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Aksi Cepat</h2>
+              <p>Menu pengelolaan PPDB.</p>
+            </div>
+            <div class="row g-3">
+              <div class="col-6 col-lg-12">
+                <a class="qa-link" href="pengguna.html"><strong>Kelola Pengguna</strong><span>Akun admin dan siswa</span></a>
+              </div>
+              <div class="col-6 col-lg-12">
+                <a class="qa-link" href="verifikasi.html"><strong>Verifikasi Pendaftaran</strong><span>Tinjau berkas dan ubah status</span></a>
+              </div>
+              <div class="col-6 col-lg-12">
+                <a class="qa-link" href="jurusan.html"><strong>Kelola Jurusan</strong><span>Kuota dan status jurusan</span></a>
+              </div>
+              <div class="col-6 col-lg-12">
+                <a class="qa-link" href="laporan.html"><strong>Cetak / Laporan</strong><span>Rekap dan ekspor data</span></a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    &copy; 2026 SMK Nusantara &mdash; Sistem PPDB Online
+  </footer>
+
+</body>
+</html>

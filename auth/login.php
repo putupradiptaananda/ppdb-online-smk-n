@@ -21,12 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION["usr_email"] = $user["usr_email"];
         $_SESSION["usr_role"] = $user["usr_role"];
 
-        // Redirect berdasarkan role: siswa ke dashboard, admin ke halaman index
+        // Redirect berdasarkan role
         if ($user["usr_role"] === 'siswa') {
             header('Location: ../siswa/dashboard.php');
         } else {
-            // Admin: arahkan ke halaman index (dashboard admin belum dibuat)
-            header('Location: ../index.html');
+            header('Location: ../admin/dashboard.php');
         }
         exit;
       } else {
